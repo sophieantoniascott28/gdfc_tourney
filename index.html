@@ -100,6 +100,13 @@
   td.ptscol { font-weight: 800; }
   tr:last-child td { border-bottom: 0; }
   tr.leader td { background: #fffaf0; }
+  @media (max-width: 560px) {
+    table { font-size: .8rem; }
+    th, td { padding: 8px 3px; }
+    th.wide, td.wide { display: none; }
+    td.tname { white-space: normal; line-height: 1.25; }
+    td.tname .swatch { width: 12px; height: 12px; }
+  }
   .key { font-size: .75rem; color: var(--muted); padding: 0 4px; line-height: 1.5; }
 
   /* Score entry sheet */
@@ -300,12 +307,12 @@
       const anyPlayed = rows.some(r => r.p > 0);
       return `<div class="table-card"><h2>${g.label}</h2><div class="scroll"><table>
         <thead><tr><th>#</th><th class="tname">Team</th><th>P</th><th>W</th><th>D</th><th>L</th>
-          <th>GF</th><th>GA</th><th>GD</th><th title="Penalties scored">Pens</th><th>Pts</th></tr></thead>
+          <th class="wide">GF</th><th class="wide">GA</th><th>GD</th><th title="Penalties scored">Pens</th><th>Pts</th></tr></thead>
         <tbody>${rows.map((r, i) => `<tr class="${i === 0 && anyPlayed ? 'leader' : ''}">
           <td>${i + 1}</td>
           <td class="tname"><div class="team">${swatch(r.team)}<span>${esc(r.team.name)}</span></div></td>
           <td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
-          <td>${r.gf}</td><td>${r.ga}</td><td>${r.gd > 0 ? '+' : ''}${r.gd}</td><td>${r.pens}</td>
+          <td class="wide">${r.gf}</td><td class="wide">${r.ga}</td><td>${r.gd > 0 ? '+' : ''}${r.gd}</td><td>${r.pens}</td>
           <td class="ptscol">${r.pts}</td></tr>`).join('')}</tbody>
       </table></div></div>`;
     }).join('');
