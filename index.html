@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GDFC Christmas Tournament</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+<style>
+  :root {
+    --green: #0f3d2e;
+    --green-2: #165a43;
+    --red: #c8102e;
+    --gold: #e9b949;
+    --bg: #f4f1ea;
+    --card: #ffffff;
+    --ink: #1c1c1c;
+    --muted: #6b6b6b;
+    --line: #e3ded3;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  header {
+    background: var(--green);
+    color: #fff;
+    padding: 14px 16px 0;
+    position: sticky; top: 0; z-index: 10;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  .title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  h1 { font-size: 1.15rem; margin: 0; letter-spacing: .2px; }
+  .status { font-size: .75rem; display: flex; align-items: center; gap: 6px; opacity: .9; white-space: nowrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #999; }
+  .dot.live { background: #3ddc84; box-shadow: 0 0 0 3px rgba(61,220,132,.25); }
+  .dot.off { background: var(--gold); }
+  .tabs { display: flex; gap: 4px; margin-top: 12px; }
+  .tab {
+    flex: 1; border: 0; background: transparent; color: rgba(255,255,255,.7);
+    font: inherit; font-weight: 600; padding: 10px 0 12px; cursor: pointer;
+    border-bottom: 3px solid transparent;
+  }
+  .tab.active { color: #fff; border-bottom-color: var(--gold); }
+
+  .banner {
+    background: #fff4d6; color: #6a4b00; font-size: .85rem;
+    padding: 10px 16px; border-bottom: 1px solid #f0dfaa;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 12px 12px 80px; }
+
+  .filters { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .85rem;
+    white-space: nowrap; cursor: pointer;
+  }
+  .chip.active { background: var(--green); border-color: var(--green); color: #fff; }
+
+  .round { margin: 14px 0 6px; display: flex; align-items: baseline; gap: 8px; }
+  .round h2 { font-size: 1rem; margin: 0; }
+  .badge { font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .4px; }
+  .badge.now { background: var(--red); color: #fff; }
+  .badge.done { background: #dfeee6; color: var(--green-2); }
+
+  .match {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 10px 12px; margin-bottom: 8px; cursor: pointer; width: 100%;
+    text-align: left; font: inherit; color: inherit; display: block;
+    transition: transform .08s ease;
+  }
+  .match:active { transform: scale(.99); }
+  .match-top { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-bottom: 6px; }
+  .pitch { font-weight: 700; color: var(--green-2); }
+  .line { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 3px 0; }
+  .team { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .team span.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .team.winner span.name { font-weight: 700; }
+  .swatch { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 1px solid rgba(0,0,0,.25); }
+  .nums { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+  .goals { font-weight: 800; font-size: 1.1rem; min-width: 18px; text-align: right; }
+  .pens { font-size: .72rem; color: var(--muted); min-width: 40px; text-align: right; }
+  .pts { font-size: .72rem; font-weight: 700; background: #eef5f1; color: var(--green-2); border-radius: 6px; padding: 2px 6px; min-width: 38px; text-align: center; }
+  .tap-hint { font-size: .78rem; color: var(--red); font-weight: 600; }
+
+  .table-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin: 10px 0 18px; overflow: hidden; }
+  .table-card h2 { font-size: 1rem; margin: 0; padding: 12px 14px; background: var(--green-2); color: #fff; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 9px 6px; text-align: center; border-bottom: 1px solid var(--line); }
+  th { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; }
+  td.tname, th.tname { text-align: left; }
+  td.tname { white-space: nowrap; }
+  td.tname .team { gap: 6px; }
+  td.ptscol { font-weight: 800; }
+  tr:last-child td { border-bottom: 0; }
+  tr.leader td { background: #fffaf0; }
+  .key { font-size: .75rem; color: var(--muted); padding: 0 4px; line-height: 1.5; }
+
+  /* Score entry sheet */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; z-index: 50; align-items: flex-end; justify-content: center; }
+  .overlay.open { display: flex; }
+  .sheet {
+    background: var(--card); width: 100%; max-width: 520px; border-radius: 18px 18px 0 0;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 92vh; overflow-y: auto;
+    animation: up .18s ease-out;
+  }
+  @media (min-width: 600px) { .overlay { align-items: center; } .sheet { border-radius: 18px; } }
+  @keyframes up { from { transform: translateY(30px); opacity: .5; } to { transform: none; opacity: 1; } }
+  .sheet h3 { margin: 0 0 2px; font-size: 1rem; }
+  .sheet .sub { color: var(--muted); font-size: .8rem; margin-bottom: 14px; }
+  .entry { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .entry .team { font-weight: 700; margin-bottom: 8px; }
+  .entry-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+  .entry-row label { font-size: .85rem; color: var(--muted); }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper button {
+    width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line);
+    background: #f7f5f0; font-size: 1.3rem; font-weight: 700; cursor: pointer; color: var(--ink);
+  }
+  .stepper button:disabled { opacity: .35; cursor: default; }
+  .stepper output { font-size: 1.4rem; font-weight: 800; min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
+  .preview { background: #eef5f1; border-radius: 12px; padding: 10px 12px; font-size: .85rem; margin: 4px 0 14px; line-height: 1.5; }
+  .actions { display: flex; gap: 8px; }
+  .btn { flex: 1; border: 0; border-radius: 12px; padding: 13px; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: var(--red); color: #fff; }
+  .btn.ghost { background: #efece5; color: var(--ink); }
+  .btn.danger { background: transparent; color: var(--red); border: 1px solid #f0c3cb; flex: 0 0 auto; padding: 13px 14px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(20px);
+    background: #222; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: .85rem;
+    opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 60;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  .rules { font-size: .8rem; color: var(--muted); text-align: center; margin-top: 20px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-row">
+    <h1>🎄 GDFC Christmas Tournament</h1>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-view="fixtures">Fixtures &amp; Results</button>
+    <button class="tab" data-view="tables">League Tables</button>
+  </nav>
+</header>
+<div class="banner" id="demoBanner" hidden>
+  <strong>Demo mode:</strong> Firebase isn't set up yet, so scores are only saved on this device and nobody else will see them. Follow the steps in the README to make it live.
+</div>
+
+<main>
+  <section id="view-fixtures">
+    <div class="filters" id="filters"></div>
+    <div id="fixtures"></div>
+  </section>
+  <section id="view-tables" hidden>
+    <div id="tables"></div>
+    <p class="key">Win 3 · Draw 1 · Loss 0, plus 1 point for each penalty scored (2 each per game, so max 5 per game).<br>Ties are split by goal difference, then goals scored.</p>
+  </section>
+  <p class="rules">Tap any game to enter or edit its score. Everyone sees updates live.</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle"></h3>
+    <div class="sub" id="sheetSub"></div>
+    <div id="entries"></div>
+    <div class="preview" id="preview"></div>
+    <div class="actions">
+      <button class="btn danger" id="clearBtn">Clear</button>
+      <button class="btn ghost" id="cancelBtn">Cancel</button>
+      <button class="btn primary" id="saveBtn">Save result</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="tournament.js"></script>
+<script>
+(function () {
+  const T = window.Tournament;
+  const FIXTURES = T.buildFixtures();
+  let results = {};
+  let pitchFilter = localStorage.getItem('pitchFilter') || 'all';
+  let editing = null; // { match, hg, ag, hp, ap }
+
+  // ---------- storage: Firebase if configured, otherwise this-device demo ----------
+  const store = (function () {
+    const cfg = window.FIREBASE_CONFIG || {};
+    const configured = cfg.apiKey && !/^PASTE/.test(cfg.apiKey) && cfg.databaseURL;
+    if (configured && window.firebase) {
+      firebase.initializeApp(cfg);
+      const db = firebase.database();
+      return {
+        live: true,
+        subscribe(cb) {
+          db.ref('matches').on('value', s => cb(s.val() || {}),
+            err => toast('Could not load scores: ' + err.message));
+        },
+        onConnection(cb) { db.ref('.info/connected').on('value', s => cb(!!s.val())); },
+        save(id, r) { return db.ref('matches/' + id).set(r); },
+        clear(id) { return db.ref('matches/' + id).remove(); }
+      };
+    }
+    const KEY = 'gdfc-demo-results';
+    let listener = () => {};
+    const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+    const write = v => { localStorage.setItem(KEY, JSON.stringify(v)); listener(v); };
+    window.addEventListener('storage', e => { if (e.key === KEY) listener(read()); });
+    return {
+      live: false,
+      subscribe(cb) { listener = cb; cb(read()); },
+      onConnection(cb) { cb(false); },
+      save(id, r) { const v = read(); v[id] = r; write(v); return Promise.resolve(); },
+      clear(id) { const v = read(); delete v[id]; write(v); return Promise.resolve(); }
+    };
+  })();
+
+  // ---------- helpers ----------
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const teamOf = (group, idx) => T.TEAMS[group][idx];
+  const swatch = t => `<span class="swatch" style="background:${t.color}"></span>`;
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // ---------- fixtures view ----------
+  function renderFilters() {
+    const opts = [['all', 'All pitches'], ['top', 'Pitches 1–3'], ['bottom', 'Pitches 4–6'],
+      ...[1, 2, 3, 4, 5, 6].map(p => [String(p), 'Pitch ' + p])];
+    $('filters').innerHTML = opts.map(([v, l]) =>
+      `<button class="chip ${v === pitchFilter ? 'active' : ''}" data-filter="${v}">${l}</button>`).join('');
+  }
+
+  function matchesFilter(m) {
+    if (pitchFilter === 'all') return true;
+    if (pitchFilter === 'top' || pitchFilter === 'bottom') return m.group === pitchFilter;
+    return String(m.pitch) === pitchFilter;
+  }
+
+  function renderFixtures() {
+    // The "current" round is the first one with any unplayed game.
+    const current = [1, 2, 3, 4, 5].find(r => FIXTURES.some(m => m.round === r && !results[m.id]));
+    let html = '';
+    for (let r = 1; r <= 5; r++) {
+      const ms = FIXTURES.filter(m => m.round === r && matchesFilter(m)).sort((a, b) => a.pitch - b.pitch);
+      if (!ms.length) continue;
+      const allDone = FIXTURES.filter(m => m.round === r).every(m => results[m.id]);
+      const badge = allDone ? '<span class="badge done">Complete</span>'
+        : r === current ? '<span class="badge now">Up now</span>' : '';
+      html += `<div class="round"><h2>Round ${r}</h2>${badge}</div>`;
+      html += ms.map(matchCard).join('');
+    }
+    $('fixtures').innerHTML = html || '<p class="key">No games for this filter.</p>';
+  }
+
+  function matchCard(m) {
+    const h = teamOf(m.group, m.home), a = teamOf(m.group, m.away);
+    const r = results[m.id];
+    const groupLabel = m.group === 'top' ? 'Top row' : 'Bottom row';
+    if (!r) {
+      return `<button class="match" data-id="${m.id}">
+        <div class="match-top"><span class="pitch">Pitch ${m.pitch}</span><span class="tap-hint">Tap to enter score</span></div>
+        <div class="line"><div class="team">${swatch(h)}<span class="name">${esc(h.name)}</span></div></div>
+        <div class="line"><div class="team">${swatch(a)}<span class="name">${esc(a.name)}</span></div></div>
+      </button>`;
+    }
+    const [hp, ap] = T.pointsFor(r);
+    return `<button class="match" data-id="${m.id}">
+      <div class="match-top"><span class="pitch">Pitch ${m.pitch}</span><span>${groupLabel} · Full time</span></div>
+      <div class="line"><div class="team ${r.hg > r.ag ? 'winner' : ''}">${swatch(h)}<span class="name">${esc(h.name)}</span></div>
+        <div class="nums"><span class="pens">pens ${r.hp}/2</span><span class="goals">${r.hg}</span><span class="pts">${hp} pts</span></div></div>
+      <div class="line"><div class="team ${r.ag > r.hg ? 'winner' : ''}">${swatch(a)}<span class="name">${esc(a.name)}</span></div>
+        <div class="nums"><span class="pens">pens ${r.ap}/2</span><span class="goals">${r.ag}</span><span class="pts">${ap} pts</span></div></div>
+    </button>`;
+  }
+
+  // ---------- tables view ----------
+  function renderTables() {
+    $('tables').innerHTML = T.GROUPS.map(g => {
+      const rows = T.computeTable(g.key, FIXTURES, results);
+      const anyPlayed = rows.some(r => r.p > 0);
+      return `<div class="table-card"><h2>${g.label}</h2><div class="scroll"><table>
+        <thead><tr><th>#</th><th class="tname">Team</th><th>P</th><th>W</th><th>D</th><th>L</th>
+          <th>GF</th><th>GA</th><th>GD</th><th title="Penalties scored">Pens</th><th>Pts</th></tr></thead>
+        <tbody>${rows.map((r, i) => `<tr class="${i === 0 && anyPlayed ? 'leader' : ''}">
+          <td>${i + 1}</td>
+          <td class="tname"><div class="team">${swatch(r.team)}<span>${esc(r.team.name)}</span></div></td>
+          <td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
+          <td>${r.gf}</td><td>${r.ga}</td><td>${r.gd > 0 ? '+' : ''}${r.gd}</td><td>${r.pens}</td>
+          <td class="ptscol">${r.pts}</td></tr>`).join('')}</tbody>
+      </table></div></div>`;
+    }).join('');
+  }
+
+  function render() { renderFilters(); renderFixtures(); renderTables(); }
+
+  // ---------- score entry ----------
+  function openEditor(id) {
+    const m = FIXTURES.find(x => x.id === id);
+    const r = results[id];
+    editing = { match: m, hg: r ? r.hg : 0, ag: r ? r.ag : 0, hp: r ? r.hp : 0, ap: r ? r.ap : 0, existed: !!r };
+    $('sheetTitle').textContent = `Round ${m.round} · Pitch ${m.pitch}`;
+    $('sheetSub').textContent = r ? 'Editing a saved result. Check with the ref before changing it.' : 'Enter the full-time score and penalties.';
+    $('clearBtn').hidden = !r;
+    renderEditor();
+    $('overlay').classList.add('open');
+  }
+
+  function stepper(field, val, max) {
+    return `<div class="stepper">
+      <button data-step="${field}" data-d="-1" ${val <= 0 ? 'disabled' : ''} aria-label="minus">−</button>
+      <output>${val}</output>
+      <button data-step="${field}" data-d="1" ${val >= max ? 'disabled' : ''} aria-label="plus">+</button>
+    </div>`;
+  }
+
+  function renderEditor() {
+    const e = editing, m = e.match;
+    const h = teamOf(m.group, m.home), a = teamOf(m.group, m.away);
+    const block = (t, g, p) => `<div class="entry">
+      <div class="team">${swatch(t)}<span>${esc(t.name)}</span></div>
+      <div class="entry-row"><label>Goals</label>${stepper(g, e[g], 99)}</div>
+      <div class="entry-row"><label>Penalties scored (of 2)</label>${stepper(p, e[p], 2)}</div>
+    </div>`;
+    $('entries').innerHTML = block(h, 'hg', 'hp') + block(a, 'ag', 'ap');
+    const [hp, ap] = T.pointsFor(e);
+    const res = e.hg > e.ag ? `${esc(h.name)} win` : e.ag > e.hg ? `${esc(a.name)} win` : 'Draw';
+    $('preview').innerHTML = `<strong>${res} ${e.hg}–${e.ag}</strong><br>
+      ${esc(h.name)}: <strong>${hp} pts</strong> · ${esc(a.name)}: <strong>${ap} pts</strong>`;
+  }
+
+  function closeEditor() { $('overlay').classList.remove('open'); editing = null; }
+
+  function saveEditor() {
+    const e = editing;
+    const payload = { hg: e.hg, ag: e.ag, hp: e.hp, ap: e.ap, t: Date.now() };
+    closeEditor();
+    store.save(e.match.id, payload)
+      .then(() => toast('Result saved ✓'))
+      .catch(err => toast('Not saved: ' + err.message));
+  }
+
+  function clearResult() {
+    const e = editing;
+    if (!confirm('Remove this result? The game will go back to unplayed.')) return;
+    closeEditor();
+    store.clear(e.match.id)
+      .then(() => toast('Result cleared'))
+      .catch(err => toast('Not cleared: ' + err.message));
+  }
+
+  // ---------- events ----------
+  document.querySelector('.tabs').addEventListener('click', ev => {
+    const b = ev.target.closest('.tab'); if (!b) return;
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === b));
+    $('view-fixtures').hidden = b.dataset.view !== 'fixtures';
+    $('view-tables').hidden = b.dataset.view !== 'tables';
+    window.scrollTo(0, 0);
+  });
+  $('filters').addEventListener('click', ev => {
+    const c = ev.target.closest('.chip'); if (!c) return;
+    pitchFilter = c.dataset.filter;
+    localStorage.setItem('pitchFilter', pitchFilter);
+    renderFilters(); renderFixtures();
+  });
+  $('fixtures').addEventListener('click', ev => {
+    const c = ev.target.closest('.match'); if (c) openEditor(c.dataset.id);
+  });
+  $('entries').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-step]'); if (!b || !editing) return;
+    const f = b.dataset.step, max = f === 'hp' || f === 'ap' ? 2 : 99;
+    editing[f] = Math.max(0, Math.min(max, editing[f] + Number(b.dataset.d)));
+    renderEditor();
+  });
+  $('saveBtn').addEventListener('click', saveEditor);
+  $('cancelBtn').addEventListener('click', closeEditor);
+  $('clearBtn').addEventListener('click', clearResult);
+  $('overlay').addEventListener('click', ev => { if (ev.target.id === 'overlay') closeEditor(); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && editing) closeEditor(); });
+
+  // ---------- start ----------
+  $('demoBanner').hidden = store.live;
+  store.onConnection(ok => {
+    $('dot').className = 'dot ' + (ok ? 'live' : 'off');
+    $('statusText').textContent = !store.live ? 'Demo mode' : ok ? 'Live' : 'Offline – will sync';
+  });
+  store.subscribe(v => { results = T.sanitise(v); render(); });
+  render();
+})();
+</script>
+</body>
+</html>

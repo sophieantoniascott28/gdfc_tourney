@@ -1,0 +1,19 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "matches": {
+      ".read": true,
+      "$id": {
+        ".write": "$id.matches(/^(top|bottom)-R[1-5]-[0-2]$/)",
+        ".validate": "newData.hasChildren(['hg', 'ag', 'hp', 'ap'])",
+        "hg": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99" },
+        "ag": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99" },
+        "hp": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2" },
+        "ap": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2" },
+        "t":  { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
